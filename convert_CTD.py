@@ -33,7 +33,7 @@ def getDetails(md,bcodmo_name):
 #set up a function to remove <p> and </p> from the beginning and end, occurs multiple times
 def clean(a):
     """Some of the descriptions have added markers, remove them using this function"""
-    if a.startswith('<p>'):
+    if a.startswith(r'<p>'):
         toStrip = '[</p><p>]'
         clean = re.sub(toStrip,'',a)
     elif a.endswith('.'):
@@ -100,7 +100,7 @@ def main():
     sheet_name = 'vars_meta_data'
     vars = pd.read_excel(templateName, sheet_name=sheet_name)
     metaVarColumns = vars.columns.tolist()
-
+    
     #df2 will be the dataframe with the metadata about the variables, set it up empty here
     df2 = pd.DataFrame(columns=metaVarColumns,index = pd.RangeIndex(start=0,stop=nVariables)) #remember, Python is 0 indexed
     
@@ -118,6 +118,8 @@ def main():
     df2.loc[:,('var_spatial_res')] = 'irregular'
     df2.loc[:, ('var_temporal_res')] = 'irregular'
        
+    #pdb.set_trace()
+           
     #there are a few pieces of metadata that CMAP wants that will be easier to track in an Excel file -
     #make the file once, and then update as needed for future BCO-DMO datasets.
     #The keywords include cruises, and all possible names for a variable. I wonder if
@@ -130,6 +132,8 @@ def main():
     df2 = moreMD.merge(df2[['var_short_name','var_keywords']],on='var_short_name',how='right',suffixes=('', '_td',)) #was
     # Discard the columns that acquired a suffix:
     df2 = df2[[c for c in df2.columns if not c.endswith('_td')]]
+    
+    #have some units that are too long: 
     
     #if moreMD is empty add the details to the CMAP_variableMetdata_additions.xlsx file so I can fill in the information
     if len(moreMD)==0:
